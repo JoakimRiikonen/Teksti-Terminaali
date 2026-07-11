@@ -20,7 +20,14 @@ func main() {
 }
 
 func interactiveMode() {
-	initRaw()
+	// Initalize raw mode
+	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer term.Restore(int(os.Stdin.Fd()), oldState)
+
 	clearScreen()
 	printTtv(100)
 
@@ -36,7 +43,6 @@ func interactiveMode() {
 		}
 
 		c := string(b[0])
-		fmt.Printf("the char %q was hit\n", c)
 
 		if c == "q" || c == "\x03" {
 			os.Exit(0)
@@ -56,15 +62,6 @@ func interactiveMode() {
 			stringBuffer = ""
 		}
 	}
-}
-
-func initRaw() {
-	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	defer term.Restore(int(os.Stdin.Fd()), oldState)
 }
 
 func clearScreen() {
